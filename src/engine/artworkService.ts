@@ -49,7 +49,6 @@ export async function resolveArtworksBatch(
     onUpdate({ ...resultMap });
   }
 
-  // Fetch missing items in small batches
   for (const item of missing) {
     if (signal?.aborted) break;
     const url = await fetchItunesArtwork(item.query, item.entity);
@@ -60,6 +59,62 @@ export async function resolveArtworksBatch(
       }
       onUpdate({ ...resultMap });
     }
-    await new Promise((r) => setTimeout(r, 180));
+    await new Promise((r) => setTimeout(r, 160));
   }
+}
+
+export interface DiscoveryTrack {
+  track: string;
+  artist: string;
+  album: string;
+  artworkUrl: string | null;
+  previewUrl: string | null;
+  reason: string;
+}
+
+export async function fetchDiscoveryPlaylist(
+  seedArtists: { name: string; hours: number }[],
+  knownTrackKeys: Set<string>,
+  signal?: AbortSignal
+): Promise<DiscoveryTrack[]> {
+  const results: DiscoveryTrack[] = [];
+  const seenTracks = new Set<string>();
+
+  for (const seed of seedArtists.slice(0, 10)) {
+    if (signal?.aborted || results.length >= 18) break;
+    try {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(seed.name)}&entity=song&limit=12`;
+      const res = await fetch(url, { signal });
+      if (!res.ok) continue;
+      const json = await res.json();
+      let addedForArtist = 0;
+
+      for (const item of json.results || []) {
+        if (addedForArtist >= 2 || results.length >= 18) break;
+        const trackName: string = item.trackName || '';
+        const artistName: string = item.artistName || seed.name;
+        const normKey = `${trackName.toLowerCase().trim()}|||${artistName.toLowerCase().trim()}`;
+        const trackOnly = trackName.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim();
+
+        if (!trackName || seenTracks.has(normKey) || knownTrackKeys.has(normKey) || knownTrackKeys.has(trackOnly)) {
+          continue;
+        }
+        seenTracks.add(normKey);
+        addedForArtist += 1;
+        results.push({
+          track: trackName,
+          artist: artistName,
+          album: item.collectionName || '',
+          artworkUrl: item.artworkUrl100 ? String(item.artworkUrl100).replace('100x100bb', '300x300bb') : null,
+          previewUrl: item.previewUrl || null,
+          reason: `Deep cut for your ${seed.hours}h ${seed.name} rotation`,
+        });
+      }
+    } catch {
+      // Ignore abort / network errors
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+
+  return results;
 }

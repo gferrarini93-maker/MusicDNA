@@ -3,9 +3,10 @@ import type { MusicDNAReport } from '../types/musicdna';
 
 interface MusicalErasViewProps {
   report: MusicDNAReport;
+  artworkMap: Record<string, string>;
 }
 
-export function MusicalErasView({ report }: MusicalErasViewProps) {
+export function MusicalErasView({ report, artworkMap }: MusicalErasViewProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const era = report.eras[selectedIdx] || report.eras[0];
   const maxYearHours = Math.max(1, ...report.yearlyDiversity.map((y) => y.hours));
@@ -141,20 +142,34 @@ export function MusicalErasView({ report }: MusicalErasViewProps) {
               {era.topArtists.map((a, i) => {
                 const maxH = era.topArtists[0]?.hours || 1;
                 const pct = Math.max(8, Math.round((a.hours / maxH) * 100));
+                const imgUrl = artworkMap[`artist:${a.name}`];
                 return (
-                  <div key={a.name} className="space-y-1">
-                    <div className="flex justify-between text-[13px]">
-                      <span className="text-[#f6f6f0]">
-                        <span className="text-[#a0a3ae] font-mono mr-2">0{i + 1}</span>
-                        {a.name}
-                      </span>
-                      <span className="font-mono text-[#a0a3ae]">{a.hours}h</span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-[#252830] overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${pct}%`, backgroundColor: era.accentColor }}
+                  <div key={a.name} className="flex items-center gap-3 group">
+                    {imgUrl ? (
+                      <img
+                        src={imgUrl}
+                        alt={a.name}
+                        className="w-9 h-9 rounded-xl object-cover border border-[#2a2d35] shrink-0 group-hover:scale-105 transition-transform"
                       />
+                    ) : (
+                      <div className="w-9 h-9 rounded-xl bg-[#252830] border border-[#2a2d35] flex items-center justify-center text-[10px] font-mono text-[#a0a3ae] shrink-0">
+                        0{i + 1}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex justify-between text-[13px]">
+                        <span className="text-[#f6f6f0] truncate pr-2">
+                          <span className="text-[#a0a3ae] font-mono mr-2">0{i + 1}</span>
+                          {a.name}
+                        </span>
+                        <span className="font-mono text-[#a0a3ae] shrink-0">{a.hours}h</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-[#252830] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${pct}%`, backgroundColor: era.accentColor }}
+                        />
+                      </div>
                     </div>
                   </div>
                 );

@@ -1,6 +1,6 @@
 import { RotateCcw } from 'lucide-react';
 
-export type NavTab = 'import' | 'dna' | 'eras' | 'diversity' | 'habits' | 'timemachine' | 'explorer';
+export type NavTab = 'import' | 'dna' | 'eras' | 'diversity' | 'habits' | 'albums' | 'timemachine' | 'explorer';
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -16,6 +16,7 @@ const TABS: { id: NavTab; label: string }[] = [
   { id: 'eras', label: 'Musical eras' },
   { id: 'diversity', label: 'Diversity' },
   { id: 'habits', label: 'Habits' },
+  { id: 'albums', label: 'Albums & Mix' },
   { id: 'timemachine', label: 'Time machine' },
   { id: 'explorer', label: 'Explorer' },
 ];

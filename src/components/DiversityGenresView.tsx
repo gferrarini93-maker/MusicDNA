@@ -6,12 +6,14 @@ interface DiversityGenresViewProps {
   report: MusicDNAReport;
   genreMap: Record<string, GenreResult>;
   genreProgress: { resolved: number; total: number };
+  artworkMap: Record<string, string>;
 }
 
 export function DiversityGenresView({
   report,
   genreMap,
   genreProgress,
+  artworkMap,
 }: DiversityGenresViewProps) {
   const [tier, setTier] = useState<'core' | 'family'>('core');
 
@@ -147,27 +149,51 @@ export function DiversityGenresView({
         <div className="rounded-[22px] bg-[#13151b] p-6 space-y-4 border border-[#d3ff62]/20">
           <div className="text-[11px] font-semibold tracking-[1px] text-[#d3ff62]">⚓ ANCHOR ARTISTS</div>
           <p className="text-[12px] text-[#a0a3ae]">Present across 4+ years of your musical life</p>
-          <div className="space-y-2">
-            {report.rootsMatrix.anchors.slice(0, 6).map((a) => (
-              <div key={a.name} className="flex justify-between text-[13px]">
-                <span className="text-[#f6f6f0] truncate">{a.name}</span>
-                <span className="font-mono text-[#a0a3ae]">{a.hours}h · {a.yearsActive.length}y</span>
-              </div>
-            ))}
+          <div className="space-y-2.5">
+            {report.rootsMatrix.anchors.slice(0, 6).map((a) => {
+              const imgUrl = artworkMap[`artist:${a.name}`];
+              return (
+                <div key={a.name} className="flex items-center justify-between gap-2.5 text-[13px]">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {imgUrl ? (
+                      <img src={imgUrl} alt={a.name} className="w-7 h-7 rounded-lg object-cover border border-[#2a2d35] shrink-0" />
+                    ) : (
+                      <div className="w-7 h-7 rounded-lg bg-[#252830] flex items-center justify-center text-[10px] font-mono text-[#a0a3ae] shrink-0">
+                        {a.name.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="text-[#f6f6f0] truncate">{a.name}</span>
+                  </div>
+                  <span className="font-mono text-[#a0a3ae] shrink-0">{a.hours}h · {a.yearsActive.length}y</span>
+                </div>
+              );
+            })}
           </div>
         </div>
 
         <div className="rounded-[22px] bg-[#13151b] p-6 space-y-4 border border-[#ff8eb4]/20">
           <div className="text-[11px] font-semibold tracking-[1px] text-[#ff8eb4]">☄️ PASSING COMETS</div>
           <p className="text-[12px] text-[#a0a3ae]">Intense phases that burned bright and faded</p>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {report.rootsMatrix.comets.length > 0 ? (
-              report.rootsMatrix.comets.slice(0, 6).map((a) => (
-                <div key={a.name} className="flex justify-between text-[13px]">
-                  <span className="text-[#f6f6f0] truncate">{a.name}</span>
-                  <span className="font-mono text-[#a0a3ae]">{a.hours}h ({a.yearsActive.join(',')})</span>
-                </div>
-              ))
+              report.rootsMatrix.comets.slice(0, 6).map((a) => {
+                const imgUrl = artworkMap[`artist:${a.name}`];
+                return (
+                  <div key={a.name} className="flex items-center justify-between gap-2.5 text-[13px]">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {imgUrl ? (
+                        <img src={imgUrl} alt={a.name} className="w-7 h-7 rounded-lg object-cover border border-[#2a2d35] shrink-0" />
+                      ) : (
+                        <div className="w-7 h-7 rounded-lg bg-[#252830] flex items-center justify-center text-[10px] font-mono text-[#a0a3ae] shrink-0">
+                          {a.name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      <span className="text-[#f6f6f0] truncate">{a.name}</span>
+                    </div>
+                    <span className="font-mono text-[#a0a3ae] shrink-0">{a.hours}h ({a.yearsActive.join(',')})</span>
+                  </div>
+                );
+              })
             ) : (
               <div className="text-[12px] text-[#a0a3ae]">No fading comets detected yet — you stay loyal!</div>
             )}
@@ -177,13 +203,25 @@ export function DiversityGenresView({
         <div className="rounded-[22px] bg-[#13151b] p-6 space-y-4 border border-[#84cfcb]/20">
           <div className="text-[11px] font-semibold tracking-[1px] text-[#84cfcb]">✨ RISING STARS</div>
           <p className="text-[12px] text-[#a0a3ae]">New voices discovered in the last 12 months</p>
-          <div className="space-y-2">
-            {report.rootsMatrix.rising.slice(0, 6).map((a) => (
-              <div key={a.name} className="flex justify-between text-[13px]">
-                <span className="text-[#f6f6f0] truncate">{a.name}</span>
-                <span className="font-mono text-[#a0a3ae]">{a.hours}h</span>
-              </div>
-            ))}
+          <div className="space-y-2.5">
+            {report.rootsMatrix.rising.slice(0, 6).map((a) => {
+              const imgUrl = artworkMap[`artist:${a.name}`];
+              return (
+                <div key={a.name} className="flex items-center justify-between gap-2.5 text-[13px]">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {imgUrl ? (
+                      <img src={imgUrl} alt={a.name} className="w-7 h-7 rounded-lg object-cover border border-[#2a2d35] shrink-0" />
+                    ) : (
+                      <div className="w-7 h-7 rounded-lg bg-[#252830] flex items-center justify-center text-[10px] font-mono text-[#a0a3ae] shrink-0">
+                        {a.name.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="text-[#f6f6f0] truncate">{a.name}</span>
+                  </div>
+                  <span className="font-mono text-[#a0a3ae] shrink-0">{a.hours}h</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

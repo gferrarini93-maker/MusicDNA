@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AlbumsAndPlaylistsView } from './components/AlbumsAndPlaylistsView';
 import { DnaTodayView } from './components/DnaTodayView';
 import { DiversityGenresView } from './components/DiversityGenresView';
 import { ExplorerView } from './components/ExplorerView';
@@ -17,7 +18,7 @@ import { enrichTopArtistsGenres } from './engine/genreTaxonomy';
 import { parseSpotifyFiles } from './engine/spotifyParser';
 import type { GenreResult, MusicDNAReport, NormalizedPlay } from './types/musicdna';
 
-const SECTION_IDS: NavTab[] = ['dna', 'eras', 'diversity', 'habits', 'timemachine', 'explorer'];
+const SECTION_IDS: NavTab[] = ['dna', 'eras', 'diversity', 'habits', 'albums', 'timemachine', 'explorer'];
 
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('dna');
@@ -44,14 +45,35 @@ export function App() {
       controller.signal
     );
 
-    // Build artwork batch for top artists + recent top albums
+    // Build artwork batch for top artists, era artists, roots matrix, and albums
     const artworkItems: { key: string; query: string; entity: 'album' | 'song' }[] = [];
     const seen = new Set<string>();
-    for (const a of [...report.recentTopArtists.slice(0, 8), ...report.allTimeTopArtists.slice(0, 8)]) {
-      const key = `artist:${a.name}`;
+    const addArtist = (name: string) => {
+      const key = `artist:${name}`;
       if (!seen.has(key)) {
         seen.add(key);
-        artworkItems.push({ key, query: a.name, entity: 'album' });
+        artworkItems.push({ key, query: name, entity: 'album' });
+      }
+    };
+
+    for (const a of [...report.recentTopArtists.slice(0, 8), ...report.allTimeTopArtists.slice(0, 8)]) {
+      addArtist(a.name);
+    }
+    for (const era of report.eras) {
+      for (const a of era.topArtists.slice(0, 5)) addArtist(a.name);
+    }
+    for (const a of [
+      ...report.rootsMatrix.anchors.slice(0, 6),
+      ...report.rootsMatrix.comets.slice(0, 6),
+      ...report.rootsMatrix.rising.slice(0, 6),
+    ]) {
+      addArtist(a.name);
+    }
+    for (const al of report.allTimeTopAlbums.slice(0, 8)) {
+      const key = `album:${al.album}|${al.artist}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        artworkItems.push({ key, query: `${al.album} ${al.artist}`, entity: 'album' });
       }
     }
     for (const yr of report.yearRecaps) {
@@ -166,7 +188,7 @@ export function App() {
               </RevealSection>
 
               <RevealSection id="eras">
-                <MusicalErasView report={report} />
+                <MusicalErasView report={report} artworkMap={artworkMap} />
               </RevealSection>
 
               <RevealSection id="diversity">
@@ -174,11 +196,20 @@ export function App() {
                   report={report}
                   genreMap={genreMap}
                   genreProgress={genreProgress}
+                  artworkMap={artworkMap}
                 />
               </RevealSection>
 
               <RevealSection id="habits">
                 <HabitsCuriositiesView report={report} />
+              </RevealSection>
+
+              <RevealSection id="albums">
+                <AlbumsAndPlaylistsView
+                  report={report}
+                  plays={plays}
+                  artworkMap={artworkMap}
+                />
               </RevealSection>
 
               <RevealSection id="timemachine">

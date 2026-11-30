@@ -145,6 +145,15 @@ export interface YearRecap {
   } | null;
 }
 
+export interface EraBlendTrack {
+  track: string;
+  artist: string;
+  album: string | null;
+  plays: number;
+  eraTitle: string;
+  eraColor: string;
+}
+
 export interface MusicDNAReport {
   mode: DataFormatMode;
   isSample: boolean;
@@ -163,6 +172,8 @@ export interface MusicDNAReport {
   countries: { code: string; plays: number; pct: number }[];
   platforms: { label: string; plays: number; firstYear: number; lastYear: number }[];
   allTimeTopTrack: TrackStat | null;
+  allTimeTopAlbums: AlbumStat[];
+  definitivePlaylist: EraBlendTrack[];
   allTimeTopArtists: ArtistStat[];
   recentTopArtists: ArtistStat[];
   dnaAxes: {

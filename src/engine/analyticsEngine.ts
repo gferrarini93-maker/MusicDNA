@@ -2,6 +2,7 @@ import type {
   AlbumStat,
   ArtistStat,
   DataFormatMode,
+  EraBlendTrack,
   MusicDNAReport,
   MusicalEra,
   NormalizedPlay,
@@ -522,6 +523,39 @@ export function buildMusicDNAReport(
     .slice(0, 8);
   const rising = recentArtists.filter((a) => a.yearsActive.length <= 2).slice(0, 8);
 
+  // Build Definitive 30-Track Era-Proportional Playlist
+  const definitivePlaylist: EraBlendTrack[] = [];
+  if (eras.length > 0) {
+    const totalEraHours = eras.reduce((s, e) => s + e.hours, 0) || 1;
+    const quotas = eras.map((e) => Math.max(1, Math.round((e.hours / totalEraHours) * 30)));
+    let quotaSum = quotas.reduce((s, q) => s + q, 0);
+    // Adjust largest era quota so total equals exactly 30
+    const largestIdx = eras.reduce((best, cur, idx) => (cur.hours > eras[best].hours ? idx : best), 0);
+    quotas[largestIdx] = Math.max(1, quotas[largestIdx] + (30 - quotaSum));
+
+    const usedKeys = new Set<string>();
+    eras.forEach((era, idx) => {
+      const ePlays = musicPlays.filter((p) => era.years.includes(p.year));
+      const eTracks = aggregateTracks(ePlays);
+      let added = 0;
+      for (const t of eTracks) {
+        if (added >= quotas[idx] || definitivePlaylist.length >= 30) break;
+        const key = `${t.track.toLowerCase()}|||${t.artist.toLowerCase()}`;
+        if (usedKeys.has(key)) continue;
+        usedKeys.add(key);
+        definitivePlaylist.push({
+          track: t.track,
+          artist: t.artist,
+          album: t.album,
+          plays: t.validPlays,
+          eraTitle: era.title,
+          eraColor: era.accentColor,
+        });
+        added += 1;
+      }
+    });
+  }
+
   // Skip DNA
   const qualifiedForSkip = allArtists.filter((a) => a.plays >= 30);
   const unskippableArtists = [...qualifiedForSkip].sort((a, b) => a.skipRate - b.skipRate).slice(0, 5);
@@ -545,6 +579,8 @@ export function buildMusicDNAReport(
     countries,
     platforms,
     allTimeTopTrack: allTracks[0] ?? null,
+    allTimeTopAlbums: allAlbums.slice(0, 12),
+    definitivePlaylist,
     allTimeTopArtists: allArtists.slice(0, 25),
     recentTopArtists: recentArtists.slice(0, 25),
     dnaAxes: {
