@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Compass, Copy, Disc3, Pause, Play, Sparkles } from 'lucide-react';
+import { Check, Compass, Copy, Disc3, Pause, Play, RefreshCw, Sparkles } from 'lucide-react';
 import { fetchDiscoveryPlaylist, type DiscoveryTrack } from '../engine/artworkService';
-import type { AlbumStat, MusicDNAReport, NormalizedPlay } from '../types/musicdna';
+import type { AlbumStat, GenreResult, MusicDNAReport, NormalizedPlay } from '../types/musicdna';
 
 interface AlbumsAndPlaylistsViewProps {
   report: MusicDNAReport;
   plays: NormalizedPlay[];
   artworkMap: Record<string, string>;
+  genreMap: Record<string, GenreResult>;
 }
 
 function buildAlbumBlurb(album: AlbumStat, rank: number): string {
@@ -23,37 +24,54 @@ export function AlbumsAndPlaylistsView({
   report,
   plays,
   artworkMap,
+  genreMap,
 }: AlbumsAndPlaylistsViewProps) {
   const [playlistTab, setPlaylistTab] = useState<'definitive' | 'explorer'>('definitive');
   const [discoveryTracks, setDiscoveryTracks] = useState<DiscoveryTrack[]>([]);
   const [loadingDiscovery, setLoadingDiscovery] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [copiedDefinitive, setCopiedDefinitive] = useState(false);
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const knownTrackKeys = useMemo(() => {
-    const set = new Set<string>();
+  const { knownTrackKeys, knownArtistNames } = useMemo(() => {
+    const trackSet = new Set<string>();
+    const artistSet = new Set<string>();
     for (const p of plays) {
       if (p.mediaType !== 'music') continue;
-      set.add(`${p.track.toLowerCase().trim()}|||${p.artist.toLowerCase().trim()}`);
-      set.add(p.track.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim());
+      trackSet.add(`${p.track.toLowerCase().trim()}|||${p.artist.toLowerCase().trim()}`);
+      trackSet.add(p.track.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim());
+      artistSet.add(p.artist.toLowerCase().trim());
     }
-    return set;
+    return { knownTrackKeys: trackSet, knownArtistNames: artistSet };
   }, [plays]);
 
+  const topCoreGenres = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of report.allTimeTopArtists.slice(0, 20)) {
+      const cg = genreMap[a.name]?.coreGenre;
+      if (cg) counts.set(cg, (counts.get(cg) || 0) + a.hours);
+    }
+    const sorted = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([g]) => g);
+    return sorted.length > 0 ? sorted : ['Classic & Hard Rock', 'Alternative & Grunge', 'House & Nu-Disco'];
+  }, [report.allTimeTopArtists, genreMap]);
+
   useEffect(() => {
-    if (playlistTab !== 'explorer' || discoveryTracks.length > 0) return;
+    if (playlistTab !== 'explorer') return;
+    if (discoveryTracks.length > 0 && refreshTick === 0) return;
     const controller = new AbortController();
     setLoadingDiscovery(true);
     const seeds = [
       ...report.recentTopArtists.slice(0, 5),
       ...report.allTimeTopArtists.slice(0, 5),
     ];
-    fetchDiscoveryPlaylist(seeds, knownTrackKeys, controller.signal)
+    fetchDiscoveryPlaylist(seeds, knownTrackKeys, knownArtistNames, topCoreGenres, controller.signal)
       .then((list) => setDiscoveryTracks(list))
       .finally(() => setLoadingDiscovery(false));
     return () => controller.abort();
-  }, [playlistTab, discoveryTracks.length, report, knownTrackKeys]);
+  }, [playlistTab, refreshTick, discoveryTracks.length, report, knownTrackKeys, knownArtistNames, topCoreGenres]);
 
   useEffect(() => {
     return () => {
@@ -163,6 +181,16 @@ export function AlbumsAndPlaylistsView({
           </div>
 
           <div className="flex items-center gap-2">
+            {playlistTab === 'explorer' && (
+              <button
+                onClick={() => setRefreshTick((t) => t + 1)}
+                disabled={loadingDiscovery}
+                className="h-9 px-3.5 rounded-[16px] bg-[#252830] text-[#f6f6f0] text-[12px] font-medium inline-flex items-center gap-1.5 hover:bg-[#30343f] transition cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingDiscovery ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+            )}
             <div className="flex items-center gap-1 bg-[#252830] p-1 rounded-[18px]">
               <button
                 onClick={() => setPlaylistTab('definitive')}

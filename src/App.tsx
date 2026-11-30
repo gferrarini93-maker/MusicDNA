@@ -11,6 +11,7 @@ import { Navbar, type NavTab } from './components/Navbar';
 import { RevealSection } from './components/RevealSection';
 import { ShareModal } from './components/ShareModal';
 import { TimeMachineView } from './components/TimeMachineView';
+import { TutorialModal } from './components/TutorialModal';
 import { createSampleReport } from './data/sampleDataset';
 import { buildMusicDNAReport } from './engine/analyticsEngine';
 import { resolveArtworksBatch } from './engine/artworkService';
@@ -30,6 +31,7 @@ export function App() {
   const [genreProgress, setGenreProgress] = useState({ resolved: 0, total: 0 });
   const [artworkMap, setArtworkMap] = useState<Record<string, string>>({});
   const [shareOpen, setShareOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
 
   // Progressive background genre + artwork lookup
   useEffect(() => {
@@ -162,8 +164,10 @@ export function App() {
       <Navbar
         activeTab={activeTab}
         hasReport={isDashboard}
+        isSample={Boolean(report?.isSample)}
         onSelectTab={handleSelectTab}
         onReset={handleReset}
+        onOpenTutorial={() => setTutorialOpen(true)}
         onShare={() => setShareOpen(true)}
         onLoadSample={handleLoadSample}
       />
@@ -175,6 +179,7 @@ export function App() {
             progress={progress}
             onFilesSelected={handleFilesSelected}
             onLoadSample={handleLoadSample}
+            onOpenTutorial={() => setTutorialOpen(true)}
             onContinue={() => {
               setShowLanding(false);
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -182,7 +187,7 @@ export function App() {
           />
         ) : (
           report && (
-            <div className="divide-y divide-[#2a2d35]/50 pb-24">
+            <div className="divide-y divide-[#2a2d35]/50 pb-24 animate-page-in">
               <RevealSection id="dna">
                 <DnaTodayView report={report} artworkMap={artworkMap} />
               </RevealSection>
@@ -209,6 +214,7 @@ export function App() {
                   report={report}
                   plays={plays}
                   artworkMap={artworkMap}
+                  genreMap={genreMap}
                 />
               </RevealSection>
 
@@ -226,6 +232,14 @@ export function App() {
 
       {shareOpen && report && (
         <ShareModal report={report} onClose={() => setShareOpen(false)} />
+      )}
+
+      {tutorialOpen && (
+        <TutorialModal
+          hasReport={isDashboard}
+          onClose={() => setTutorialOpen(false)}
+          onTrySample={handleLoadSample}
+        />
       )}
     </div>
   );
