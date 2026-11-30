@@ -19,7 +19,7 @@ const TABS: { id: NavTab; label: string }[] = [
 
 export function Navbar({ activeTab, hasReport, onSelectTab, onShare, onLoadSample }: NavbarProps) {
   return (
-    <header className="w-full max-w-[1440px] mx-auto px-6 lg:px-14">
+    <header className="relative z-20 w-full max-w-[1440px] mx-auto px-6 lg:px-14">
       <div className="h-[88px] flex items-center justify-between gap-4 border-b border-[#2a2d35]">
         {/* Brand: 5 Sound Bars + groove / MUSIC DNA */}
         <button
