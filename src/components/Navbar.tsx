@@ -34,11 +34,8 @@ export function Navbar({ activeTab, hasReport, onSelectTab, onShare, onLoadSampl
             <span className="w-[3px] h-[10px] rounded-[2px] bg-[#d3ff62] transition-all group-hover:h-[16px]" />
           </div>
           <div className="flex items-baseline gap-2.5">
-            <span className="text-[28px] font-bold tracking-[-1.4px] text-[#f6f6f0] leading-none">
-              groove
-            </span>
-            <span className="text-[10px] font-medium tracking-[0.06em] text-[#a0a3ae] hidden sm:inline">
-              / MUSIC DNA
+            <span className="text-[26px] font-bold tracking-[-1.2px] text-[#f6f6f0] leading-none">
+              GrooveDNA
             </span>
           </div>
         </button>

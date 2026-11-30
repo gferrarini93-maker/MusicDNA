@@ -1,4 +1,4 @@
-# groove / MUSIC DNA
+# GrooveDNA
 
 Decode your Spotify Extended Streaming History into musical eras, diversity metrics, listening habits, and interactive yearly recaps — 100% client-side and privacy-first.
 

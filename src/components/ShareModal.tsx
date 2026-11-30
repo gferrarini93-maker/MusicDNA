@@ -19,7 +19,7 @@ export function ShareModal({ report, onClose }: ShareModalProps) {
     try {
       const dataUrl = await toPng(cardRef.current, { pixelRatio: 2 });
       const link = document.createElement('a');
-      link.download = 'groove-music-dna.png';
+      link.download = 'groovedna-card.png';
       link.href = dataUrl;
       link.click();
     } finally {
@@ -28,7 +28,7 @@ export function ShareModal({ report, onClose }: ShareModalProps) {
   };
 
   const handleCopySummary = async () => {
-    const summary = `My Groove Music DNA (${report.minDate.slice(0, 4)}–${report.maxDate.slice(0, 4)}): ${report.archetype.title} ${report.archetype.highlight} · ${report.totalHours}h · ${report.uniqueArtists.toLocaleString()} artists · #1 ${report.allTimeTopArtists[0]?.name || ''}`;
+    const summary = `My GrooveDNA (${report.minDate.slice(0, 4)}–${report.maxDate.slice(0, 4)}): ${report.archetype.title} ${report.archetype.highlight} · ${report.totalHours}h · ${report.uniqueArtists.toLocaleString()} artists · #1 ${report.allTimeTopArtists[0]?.name || ''}`;
     await navigator.clipboard.writeText(summary);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -59,7 +59,7 @@ export function ShareModal({ report, onClose }: ShareModalProps) {
                     <span className="w-[2px] h-[16px] bg-[#d3ff62] rounded" />
                     <span className="w-[2px] h-[9px] bg-[#d3ff62] rounded" />
                   </div>
-                  <span className="text-[14px] font-bold tracking-tight">groove</span>
+                  <span className="text-[14px] font-bold tracking-tight">GrooveDNA</span>
                 </div>
                 <span className="text-[10px] font-mono text-[#a0a3ae]">
                   {report.minDate.slice(0, 4)}–{report.maxDate.slice(0, 4)}
@@ -108,7 +108,7 @@ export function ShareModal({ report, onClose }: ShareModalProps) {
               </div>
 
               <div className="pt-1 text-center text-[10px] text-[#a0a3ae] font-mono">
-                groove / MUSIC DNA
+                GrooveDNA
               </div>
             </div>
           </div>
