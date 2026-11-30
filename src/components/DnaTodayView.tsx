@@ -3,9 +3,10 @@ import type { MusicDNAReport } from '../types/musicdna';
 
 interface DnaTodayViewProps {
   report: MusicDNAReport;
+  artworkMap: Record<string, string>;
 }
 
-export function DnaTodayView({ report }: DnaTodayViewProps) {
+export function DnaTodayView({ report, artworkMap }: DnaTodayViewProps) {
   const [scope, setScope] = useState<'recent' | 'all'>('recent');
   const [hoveredAxis, setHoveredAxis] = useState<number | null>(null);
   const artists = scope === 'recent' ? report.recentTopArtists.slice(0, 6) : report.allTimeTopArtists.slice(0, 6);
@@ -292,20 +293,34 @@ export function DnaTodayView({ report }: DnaTodayViewProps) {
           {artists.map((a, i) => {
             const colors = ['#d3ff62', '#b7a0ff', '#ff8eb4', '#84cfcb', '#f5c86b', '#d3ff62'];
             const pct = Math.max(8, Math.round((a.hours / maxHours) * 100));
+            const imgUrl = artworkMap[`artist:${a.name}`];
             return (
-              <div key={a.name} className="space-y-1.5 group">
-                <div className="flex justify-between text-[13px]">
-                  <span className="font-medium text-[#f6f6f0] group-hover:text-[#d3ff62] transition-colors">
-                    <span className="text-[#a0a3ae] mr-2 font-mono">{String(i + 1).padStart(2, '0')}</span>
-                    {a.name}
-                  </span>
-                  <span className="font-mono text-[#a0a3ae]">{a.hours}h · {a.validPlays} plays</span>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-[#252830] overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500 group-hover:brightness-110"
-                    style={{ width: `${pct}%`, backgroundColor: colors[i % colors.length] }}
+              <div key={a.name} className="flex items-center gap-3.5 group">
+                {imgUrl ? (
+                  <img
+                    src={imgUrl}
+                    alt={a.name}
+                    className="w-10 h-10 rounded-xl object-cover border border-[#2a2d35] shrink-0 group-hover:scale-105 transition-transform"
                   />
+                ) : (
+                  <div className="w-10 h-10 rounded-xl bg-[#252830] border border-[#2a2d35] flex items-center justify-center text-[11px] font-mono text-[#a0a3ae] shrink-0">
+                    {a.name.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex justify-between text-[13px]">
+                    <span className="font-medium text-[#f6f6f0] group-hover:text-[#d3ff62] transition-colors truncate pr-2">
+                      <span className="text-[#a0a3ae] mr-2 font-mono">{String(i + 1).padStart(2, '0')}</span>
+                      {a.name}
+                    </span>
+                    <span className="font-mono text-[#a0a3ae] shrink-0">{a.hours}h · {a.validPlays} plays</span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full bg-[#252830] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500 group-hover:brightness-110"
+                      style={{ width: `${pct}%`, backgroundColor: colors[i % colors.length] }}
+                    />
+                  </div>
                 </div>
               </div>
             );

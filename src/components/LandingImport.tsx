@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CheckCircle2,
   FolderOpen,
+  Heart,
   HelpCircle,
   ShieldCheck,
   Sparkles,
@@ -236,9 +237,15 @@ export function LandingImport({
               </div>
             )}
 
-            <div className="inline-flex items-center gap-2 text-[11px] text-[#a0a3ae] pt-4">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#d3ff62]" />
-              <span>Zero server upload · Extended ZIP or Basic JSON supported</span>
+            <div className="flex flex-col items-center gap-1.5 pt-4">
+              <div className="inline-flex items-center gap-2 text-[11px] text-[#a0a3ae]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#d3ff62]" />
+                <span>Zero server upload · Extended ZIP or Basic JSON supported</span>
+              </div>
+              <div className="inline-flex items-center gap-2 text-[11px] text-[#a0a3ae]">
+                <Heart className="w-3.5 h-3.5 text-[#d3ff62]" />
+                <span>Built by an enthusiast. With love. For free.</span>
+              </div>
             </div>
           </div>
         )}

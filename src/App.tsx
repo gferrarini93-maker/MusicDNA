@@ -12,6 +12,7 @@ import { ShareModal } from './components/ShareModal';
 import { TimeMachineView } from './components/TimeMachineView';
 import { createSampleReport } from './data/sampleDataset';
 import { buildMusicDNAReport } from './engine/analyticsEngine';
+import { resolveArtworksBatch } from './engine/artworkService';
 import { enrichTopArtistsGenres } from './engine/genreTaxonomy';
 import { parseSpotifyFiles } from './engine/spotifyParser';
 import type { GenreResult, MusicDNAReport, NormalizedPlay } from './types/musicdna';
@@ -26,9 +27,10 @@ export function App() {
   const [progress, setProgress] = useState<{ pct: number; label: string } | null>(null);
   const [genreMap, setGenreMap] = useState<Record<string, GenreResult>>({});
   const [genreProgress, setGenreProgress] = useState({ resolved: 0, total: 0 });
+  const [artworkMap, setArtworkMap] = useState<Record<string, string>>({});
   const [shareOpen, setShareOpen] = useState(false);
 
-  // Progressive background genre lookup
+  // Progressive background genre + artwork lookup
   useEffect(() => {
     if (!report) return;
     const controller = new AbortController();
@@ -41,6 +43,28 @@ export function App() {
       },
       controller.signal
     );
+
+    // Build artwork batch for top artists + recent top albums
+    const artworkItems: { key: string; query: string; entity: 'album' | 'song' }[] = [];
+    const seen = new Set<string>();
+    for (const a of [...report.recentTopArtists.slice(0, 8), ...report.allTimeTopArtists.slice(0, 8)]) {
+      const key = `artist:${a.name}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        artworkItems.push({ key, query: a.name, entity: 'album' });
+      }
+    }
+    for (const yr of report.yearRecaps) {
+      for (const al of yr.topAlbums.slice(0, 6)) {
+        const key = `album:${al.album}|${al.artist}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          artworkItems.push({ key, query: `${al.album} ${al.artist}`, entity: 'album' });
+        }
+      }
+    }
+    resolveArtworksBatch(artworkItems, setArtworkMap, controller.signal);
+
     return () => controller.abort();
   }, [report]);
 
@@ -138,7 +162,7 @@ export function App() {
           report && (
             <div className="divide-y divide-[#2a2d35]/50 pb-24">
               <RevealSection id="dna">
-                <DnaTodayView report={report} />
+                <DnaTodayView report={report} artworkMap={artworkMap} />
               </RevealSection>
 
               <RevealSection id="eras">
@@ -158,7 +182,7 @@ export function App() {
               </RevealSection>
 
               <RevealSection id="timemachine">
-                <TimeMachineView report={report} />
+                <TimeMachineView report={report} artworkMap={artworkMap} />
               </RevealSection>
 
               <RevealSection id="explorer">

@@ -4,11 +4,12 @@ import type { MusicDNAReport } from '../types/musicdna';
 
 interface TimeMachineViewProps {
   report: MusicDNAReport;
+  artworkMap: Record<string, string>;
 }
 
 const RACE_COLORS = ['#d3ff62', '#b7a0ff', '#ff8eb4', '#84cfcb', '#f5c86b'];
 
-export function TimeMachineView({ report }: TimeMachineViewProps) {
+export function TimeMachineView({ report, artworkMap }: TimeMachineViewProps) {
   const recaps = report.yearRecaps;
   const [selectedYear, setSelectedYear] = useState<number>(
     recaps[recaps.length - 1]?.year ?? 2025
@@ -219,16 +220,31 @@ export function TimeMachineView({ report }: TimeMachineViewProps) {
           <h3 className="text-[18px] font-semibold text-[#f6f6f0]">Top Albums Spotlight</h3>
           <div className="space-y-2.5">
             {recap.topAlbums.length > 0 ? (
-              recap.topAlbums.slice(0, 6).map((al, i) => (
-                <div key={`${al.album}-${al.artist}`} className="flex items-center justify-between text-[13px] py-1.5 border-b border-[#2a2d35]/60 last:border-0">
-                  <div className="truncate pr-4">
-                    <span className="text-[#a0a3ae] font-mono mr-2.5">0{i + 1}</span>
-                    <span className="text-[#f6f6f0] font-medium">{al.album}</span>
-                    <span className="text-[#a0a3ae] ml-2">· {al.artist}</span>
+              recap.topAlbums.slice(0, 6).map((al, i) => {
+                const cover = artworkMap[`album:${al.album}|${al.artist}`];
+                return (
+                  <div key={`${al.album}-${al.artist}`} className="flex items-center justify-between text-[13px] py-1.5 border-b border-[#2a2d35]/60 last:border-0 gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {cover ? (
+                        <img
+                          src={cover}
+                          alt={al.album}
+                          className="w-8 h-8 rounded-lg object-cover border border-[#2a2d35] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 rounded-lg bg-[#252830] flex items-center justify-center text-[10px] font-mono text-[#a0a3ae] shrink-0">
+                          0{i + 1}
+                        </div>
+                      )}
+                      <div className="truncate">
+                        <span className="text-[#f6f6f0] font-medium">{al.album}</span>
+                        <span className="text-[#a0a3ae] ml-2">· {al.artist}</span>
+                      </div>
+                    </div>
+                    <span className="font-mono text-[#b7a0ff] shrink-0">{al.hours}h</span>
                   </div>
-                  <span className="font-mono text-[#b7a0ff] shrink-0">{al.hours}h</span>
-                </div>
-              ))
+                );
+              })
             ) : (
               <div className="text-[13px] text-[#a0a3ae]">Album metadata unavailable in Basic Mode.</div>
             )}
