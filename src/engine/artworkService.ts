@@ -63,6 +63,55 @@ export async function resolveArtworksBatch(
   }
 }
 
+export async function resolveTrackPreviewsBatch(
+  tracks: { key: string; track: string; artist: string }[],
+  onUpdate: (map: Record<string, string>) => void,
+  signal?: AbortSignal
+) {
+  const resultMap: Record<string, string> = {};
+  const missing: typeof tracks = [];
+
+  const db = await getArtworkDb().catch(() => null);
+
+  for (const t of tracks) {
+    const cacheKey = `preview:${t.key}`;
+    if (db) {
+      const cached = await db.get('artworks', cacheKey);
+      if (cached?.url) {
+        resultMap[t.key] = cached.url;
+        continue;
+      }
+    }
+    missing.push(t);
+  }
+
+  if (Object.keys(resultMap).length > 0) {
+    onUpdate({ ...resultMap });
+  }
+
+  for (const t of missing) {
+    if (signal?.aborted) break;
+    try {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(`${t.track} ${t.artist}`)}&entity=song&limit=1`;
+      const res = await fetch(url, { signal });
+      if (res.ok) {
+        const json = await res.json();
+        const previewUrl: string | undefined = json.results?.[0]?.previewUrl;
+        if (previewUrl) {
+          resultMap[t.key] = previewUrl;
+          if (db) {
+            await db.put('artworks', { key: `preview:${t.key}`, url: previewUrl }).catch(() => {});
+          }
+          onUpdate({ ...resultMap });
+        }
+      }
+    } catch {
+      // Ignore abort / network errors
+    }
+    await new Promise((r) => setTimeout(r, 140));
+  }
+}
+
 export interface DiscoveryTrack {
   track: string;
   artist: string;

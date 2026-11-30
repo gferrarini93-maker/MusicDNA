@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Compass, Copy, Disc3, Pause, Play, RefreshCw, Sparkles } from 'lucide-react';
-import { fetchDiscoveryPlaylist, type DiscoveryTrack } from '../engine/artworkService';
+import { fetchDiscoveryPlaylist, resolveTrackPreviewsBatch, type DiscoveryTrack } from '../engine/artworkService';
 import type { AlbumStat, GenreResult, MusicDNAReport, NormalizedPlay } from '../types/musicdna';
 
 interface AlbumsAndPlaylistsViewProps {
@@ -32,6 +32,7 @@ export function AlbumsAndPlaylistsView({
   const [refreshTick, setRefreshTick] = useState(0);
   const [copiedDefinitive, setCopiedDefinitive] = useState(false);
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
+  const [previewMap, setPreviewMap] = useState<Record<string, string>>({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const { knownTrackKeys, knownArtistNames } = useMemo(() => {
@@ -72,6 +73,18 @@ export function AlbumsAndPlaylistsView({
       .finally(() => setLoadingDiscovery(false));
     return () => controller.abort();
   }, [playlistTab, refreshTick, discoveryTracks.length, report, knownTrackKeys, knownArtistNames, topCoreGenres]);
+
+  useEffect(() => {
+    if (report.definitivePlaylist.length === 0) return;
+    const controller = new AbortController();
+    const items = report.definitivePlaylist.map((t) => ({
+      key: `${t.track}|||${t.artist}`,
+      track: t.track,
+      artist: t.artist,
+    }));
+    resolveTrackPreviewsBatch(items, setPreviewMap, controller.signal);
+    return () => controller.abort();
+  }, [report.definitivePlaylist]);
 
   useEffect(() => {
     return () => {
@@ -255,10 +268,12 @@ export function AlbumsAndPlaylistsView({
                 const cover =
                   (t.album && artworkMap[`album:${t.album}|${t.artist}`]) ||
                   artworkMap[`artist:${t.artist}`];
+                const previewUrl = previewMap[`${t.track}|||${t.artist}`] || null;
+                const isPlaying = previewUrl !== null && playingUrl === previewUrl;
                 return (
                   <div
                     key={`${t.track}-${t.artist}-${i}`}
-                    className="flex items-center gap-3 p-3 rounded-2xl bg-[#090a0d] border border-[#2a2d35] hover:border-[#3d424d] transition"
+                    className="flex items-center gap-3 p-3 rounded-2xl bg-[#090a0d] border border-[#2a2d35] hover:border-[#d3ff62]/40 transition"
                   >
                     <span className="text-[11px] font-mono text-[#a0a3ae] w-5 shrink-0">
                       {String(i + 1).padStart(2, '0')}
@@ -272,14 +287,29 @@ export function AlbumsAndPlaylistsView({
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="text-[13px] font-medium text-[#f6f6f0] truncate">{t.track}</div>
-                      <div className="text-[11px] text-[#a0a3ae] truncate">{t.artist}</div>
+                      <div className="text-[11px] text-[#a0a3ae] truncate">
+                        {t.artist}
+                        <span
+                          className="ml-1.5 text-[10px] px-1.5 py-0.2 rounded-full font-medium"
+                          style={{ backgroundColor: `${t.eraColor}22`, color: t.eraColor }}
+                        >
+                          {t.plays}×
+                        </span>
+                      </div>
                     </div>
-                    <span
-                      className="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0"
-                      style={{ backgroundColor: `${t.eraColor}22`, color: t.eraColor }}
-                    >
-                      {t.plays}×
-                    </span>
+                    {previewUrl && (
+                      <button
+                        onClick={() => togglePreview(previewUrl)}
+                        title={isPlaying ? 'Pause 30s preview' : 'Play 30s preview'}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition cursor-pointer ${
+                          isPlaying
+                            ? 'bg-[#d3ff62] text-[#090a0d]'
+                            : 'bg-[#252830] text-[#f6f6f0] hover:bg-[#323642]'
+                        }`}
+                      >
+                        {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+                      </button>
+                    )}
                   </div>
                 );
               })}
