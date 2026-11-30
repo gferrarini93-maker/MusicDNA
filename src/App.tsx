@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { DnaTodayView } from './components/DnaTodayView';
 import { DiversityGenresView } from './components/DiversityGenresView';
 import { ExplorerView } from './components/ExplorerView';
+import { GravityWavesCanvas } from './components/GravityWavesCanvas';
 import { HabitsCuriositiesView } from './components/HabitsCuriositiesView';
 import { LandingImport } from './components/LandingImport';
 import { MusicalErasView } from './components/MusicalErasView';
 import { Navbar, type NavTab } from './components/Navbar';
+import { RevealSection } from './components/RevealSection';
 import { ShareModal } from './components/ShareModal';
 import { TimeMachineView } from './components/TimeMachineView';
 import { createSampleReport } from './data/sampleDataset';
@@ -14,15 +16,19 @@ import { enrichTopArtistsGenres } from './engine/genreTaxonomy';
 import { parseSpotifyFiles } from './engine/spotifyParser';
 import type { GenreResult, MusicDNAReport, NormalizedPlay } from './types/musicdna';
 
+const SECTION_IDS: NavTab[] = ['dna', 'eras', 'diversity', 'habits', 'timemachine', 'explorer'];
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<NavTab>('import');
+  const [activeTab, setActiveTab] = useState<NavTab>('dna');
   const [plays, setPlays] = useState<NormalizedPlay[]>([]);
   const [report, setReport] = useState<MusicDNAReport | null>(null);
+  const [showLanding, setShowLanding] = useState(true);
   const [progress, setProgress] = useState<{ pct: number; label: string } | null>(null);
   const [genreMap, setGenreMap] = useState<Record<string, GenreResult>>({});
   const [genreProgress, setGenreProgress] = useState({ resolved: 0, total: 0 });
   const [shareOpen, setShareOpen] = useState(false);
 
+  // Progressive background genre lookup
   useEffect(() => {
     if (!report) return;
     const controller = new AbortController();
@@ -38,6 +44,27 @@ export function App() {
     return () => controller.abort();
   }, [report]);
 
+  // Scroll-spy for continuous vertical navigation
+  useEffect(() => {
+    if (!report || showLanding) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveTab(entry.target.id as NavTab);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 }
+    );
+
+    for (const id of SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [report, showLanding]);
+
   const handleFilesSelected = async (files: FileList) => {
     setProgress({ pct: 5, label: 'Initializing parser...' });
     const result = await parseSpotifyFiles(files, (pct, label) => {
@@ -52,50 +79,93 @@ export function App() {
     setPlays(result.plays);
     setReport(built);
     setProgress(null);
+    setShowLanding(true);
   };
 
   const handleLoadSample = () => {
     const sample = createSampleReport();
     setPlays(sample.plays);
     setReport(sample.report);
+    setShowLanding(false);
     setActiveTab('dna');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSelectTab = (tab: NavTab) => {
+    setActiveTab(tab);
+    const el = document.getElementById(tab);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleReset = () => {
+    setReport(null);
+    setPlays([]);
+    setShowLanding(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const isDashboard = Boolean(report) && !showLanding;
+
   return (
-    <div className="min-h-screen bg-[#090a0d] text-[#f6f6f0] flex flex-col">
+    <div className="min-h-screen bg-[#090a0d] text-[#f6f6f0] flex flex-col relative">
+      {/* Permanent interactive gravity waves background (dimmed in content acts) */}
+      <GravityWavesCanvas dimmed={isDashboard} />
+
       <Navbar
         activeTab={activeTab}
-        hasReport={Boolean(report)}
-        onSelectTab={setActiveTab}
+        hasReport={isDashboard}
+        onSelectTab={handleSelectTab}
+        onReset={handleReset}
         onShare={() => setShareOpen(true)}
         onLoadSample={handleLoadSample}
       />
 
-      <main className="flex-1">
-        {activeTab === 'import' || !report ? (
+      <main className="relative z-10 flex-1">
+        {!isDashboard ? (
           <LandingImport
             report={report}
             progress={progress}
             onFilesSelected={handleFilesSelected}
             onLoadSample={handleLoadSample}
-            onContinue={() => setActiveTab('dna')}
+            onContinue={() => {
+              setShowLanding(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
-        ) : activeTab === 'dna' ? (
-          <DnaTodayView report={report} />
-        ) : activeTab === 'eras' ? (
-          <MusicalErasView report={report} />
-        ) : activeTab === 'diversity' ? (
-          <DiversityGenresView
-            report={report}
-            genreMap={genreMap}
-            genreProgress={genreProgress}
-          />
-        ) : activeTab === 'habits' ? (
-          <HabitsCuriositiesView report={report} />
-        ) : activeTab === 'timemachine' ? (
-          <TimeMachineView report={report} />
         ) : (
-          <ExplorerView plays={plays} report={report} />
+          report && (
+            <div className="divide-y divide-[#2a2d35]/50 pb-24">
+              <RevealSection id="dna">
+                <DnaTodayView report={report} />
+              </RevealSection>
+
+              <RevealSection id="eras">
+                <MusicalErasView report={report} />
+              </RevealSection>
+
+              <RevealSection id="diversity">
+                <DiversityGenresView
+                  report={report}
+                  genreMap={genreMap}
+                  genreProgress={genreProgress}
+                />
+              </RevealSection>
+
+              <RevealSection id="habits">
+                <HabitsCuriositiesView report={report} />
+              </RevealSection>
+
+              <RevealSection id="timemachine">
+                <TimeMachineView report={report} />
+              </RevealSection>
+
+              <RevealSection id="explorer">
+                <ExplorerView plays={plays} report={report} />
+              </RevealSection>
+            </div>
+          )
         )}
       </main>
 

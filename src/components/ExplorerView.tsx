@@ -55,14 +55,14 @@ export function ExplorerView({ plays, report }: ExplorerViewProps) {
   return (
     <div className="max-w-[1440px] mx-auto px-6 lg:px-14 py-10 space-y-8">
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold tracking-[1.2px] text-[#d3ff62]">
-          ACT 06 / FREE EXPLORER &amp; COMPARISON
+        <div className="text-[10px] font-semibold tracking-[1.4px] text-[#d3ff62]">
+          ACT 06 / THE ARCHIVE
         </div>
         <h1 className="text-[40px] sm:text-[48px] font-semibold tracking-[-2.4px] text-[#f6f6f0] leading-[1.1]">
-          Search your entire archive.
+          Dig through the crates.
         </h1>
         <p className="text-[15px] text-[#a0a3ae]">
-          Look up any artist or track to see when you first discovered them, or compare two years side-by-side.
+          Look up any artist or track from day one, or pit two versions of you head-to-head.
         </p>
       </div>
 

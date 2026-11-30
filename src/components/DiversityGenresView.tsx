@@ -44,14 +44,14 @@ export function DiversityGenresView({
   return (
     <div className="max-w-[1440px] mx-auto px-6 lg:px-14 py-10 space-y-8">
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold tracking-[1.2px] text-[#d3ff62]">
-          ACT 03 / DIVERSITY, ROOTS &amp; GENRES
+        <div className="text-[10px] font-semibold tracking-[1.4px] text-[#d3ff62]">
+          ACT 03 / RANGE &amp; ROOTS
         </div>
         <h1 className="text-[40px] sm:text-[48px] font-semibold tracking-[-2.4px] text-[#f6f6f0] leading-[1.1]">
-          How wide &amp; deep you listen.
+          How deep the rabbit hole goes.
         </h1>
         <p className="text-[15px] text-[#a0a3ae]">
-          3-tier genre taxonomy (Families → ~30 Core Genres → Micro-tags) paired with Shannon entropy diversity.
+          From day-one anchors to fleeting 3am obsessions, mapped across 30+ core genres.
         </p>
       </div>
 

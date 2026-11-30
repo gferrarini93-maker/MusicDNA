@@ -14,20 +14,20 @@ export function MusicalErasView({ report }: MusicalErasViewProps) {
     <div className="max-w-[1440px] mx-auto px-6 lg:px-14 py-10 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <div className="text-[10px] font-semibold tracking-[1.2px] text-[#d3ff62]">
-            ACT 02 / YOUR MUSICAL ERAS
+          <div className="text-[10px] font-semibold tracking-[1.4px] text-[#d3ff62]">
+            ACT 02 / SONIC ERAS
           </div>
           <h1 className="text-[40px] sm:text-[48px] font-semibold tracking-[-2.4px] text-[#f6f6f0] leading-[1.1]">
-            Chapters in your sound.
+            Chapters of your sound.
           </h1>
           <p className="text-[15px] text-[#a0a3ae]">
-            Automatically segmented by taste shifts, artist turnover, and turning points.
+            Every phase you lived through — auto-mapped by vibe shifts &amp; turning points.
           </p>
         </div>
 
         {report.turningPointYear && (
           <div className="px-4 py-2 rounded-[18px] bg-[#22271b] border border-[#d3ff62]/30 text-[12px] text-[#d3ff62] font-medium">
-            ★ Turning Point: {report.turningPointYear} (Peak Exploration)
+            ⚡ Plot Twist: {report.turningPointYear} (Peak Crate-Digging)
           </div>
         )}
       </div>

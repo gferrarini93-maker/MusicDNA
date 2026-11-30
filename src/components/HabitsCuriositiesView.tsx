@@ -19,14 +19,14 @@ export function HabitsCuriositiesView({ report }: HabitsCuriositiesViewProps) {
   return (
     <div className="max-w-[1440px] mx-auto px-6 lg:px-14 py-10 space-y-8">
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold tracking-[1.2px] text-[#d3ff62]">
-          ACT 04 / HABITS &amp; CURIOSITIES
+        <div className="text-[10px] font-semibold tracking-[1.4px] text-[#d3ff62]">
+          ACT 04 / HABITS &amp; LORE
         </div>
         <h1 className="text-[40px] sm:text-[48px] font-semibold tracking-[-2.4px] text-[#f6f6f0] leading-[1.1]">
-          The hidden patterns.
+          The lore behind the plays.
         </h1>
         <p className="text-[15px] text-[#a0a3ae]">
-          Circadian rhythm, skip DNA, hardware evolution, and your sonic passport.
+          Your 24h listening clock, zero-skip loyalty, hardware eras, and passport stamps.
         </p>
       </div>
 

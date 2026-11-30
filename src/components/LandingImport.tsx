@@ -11,7 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import type { MusicDNAReport } from '../types/musicdna';
-import { GravityWavesCanvas } from './GravityWavesCanvas';
 
 interface LandingImportProps {
   report: MusicDNAReport | null;
@@ -90,8 +89,6 @@ export function LandingImport({
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
     >
-      <GravityWavesCanvas />
-
       {/* Drag Overlay */}
       {dragging && (
         <div className="fixed inset-0 z-40 bg-[#090a0d]/85 backdrop-blur-sm border-2 border-dashed border-[#d3ff62] m-4 rounded-3xl flex flex-col items-center justify-center pointer-events-none">

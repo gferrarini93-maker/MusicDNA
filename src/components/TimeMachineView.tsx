@@ -28,14 +28,14 @@ export function TimeMachineView({ report }: TimeMachineViewProps) {
       {/* Header + Quiz Button */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <div className="text-[10px] font-semibold tracking-[1.2px] text-[#d3ff62]">
-            ACT 05 / TIME MACHINE — YEARLY RECAPS
+          <div className="text-[10px] font-semibold tracking-[1.4px] text-[#d3ff62]">
+            ACT 05 / TIME MACHINE
           </div>
           <h1 className="text-[40px] sm:text-[48px] font-semibold tracking-[-2.4px] text-[#f6f6f0] leading-[1.1]">
-            {recap.year} in review.
+            {recap.year}, on repeat.
           </h1>
           <p className="text-[15px] text-[#a0a3ae]">
-            Interactive yearly recaps across your entire Spotify history — pace at your own speed.
+            Flip through every year in your archive — zero forced slideshows, pure nostalgia.
           </p>
         </div>
 

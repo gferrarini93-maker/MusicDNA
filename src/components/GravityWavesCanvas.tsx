@@ -15,7 +15,11 @@ interface Particle {
 
 const PALETTE = ['#d3ff62', '#84cfcb', '#b7a0ff', '#ff8eb4', '#f5c86b'];
 
-export function GravityWavesCanvas() {
+interface GravityWavesCanvasProps {
+  dimmed?: boolean;
+}
+
+export function GravityWavesCanvas({ dimmed = false }: GravityWavesCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -154,7 +158,9 @@ export function GravityWavesCanvas() {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0"
+      className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-700 ${
+        dimmed ? 'opacity-40' : 'opacity-100'
+      }`}
       aria-hidden="true"
     />
   );
