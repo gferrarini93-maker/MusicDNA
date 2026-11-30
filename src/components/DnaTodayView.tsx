@@ -1,0 +1,273 @@
+import { useState } from 'react';
+import type { MusicDNAReport } from '../types/musicdna';
+
+interface DnaTodayViewProps {
+  report: MusicDNAReport;
+}
+
+export function DnaTodayView({ report }: DnaTodayViewProps) {
+  const [scope, setScope] = useState<'recent' | 'all'>('recent');
+  const artists = scope === 'recent' ? report.recentTopArtists.slice(0, 6) : report.allTimeTopArtists.slice(0, 6);
+  const maxHours = artists[0]?.hours || 1;
+
+  // Radar SVG geometry (5 axes)
+  const cx = 135;
+  const cy = 125;
+  const radius = 85;
+  const axes = report.radarComparison;
+
+  const getPoint = (idx: number, val: number) => {
+    const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / axes.length;
+    const r = (val / 100) * radius;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  };
+
+  const allTimePath = axes.map((a, i) => getPoint(i, a.allTime).join(',')).join(' ');
+  const recentPath = axes.map((a, i) => getPoint(i, a.recent).join(',')).join(' ');
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-6 lg:px-14 py-10 space-y-10">
+      {/* Act Header */}
+      <div className="space-y-2">
+        <div className="text-[10px] font-semibold tracking-[1.2px] text-[#d3ff62]">
+          ACT 01 / WHO YOU ARE MUSICALLY TODAY
+        </div>
+        <h1 className="text-[40px] sm:text-[48px] font-semibold tracking-[-2.4px] text-[#f6f6f0] leading-[1.1]">
+          Your taste, decoded.
+        </h1>
+        <p className="text-[15px] text-[#a0a3ae]">
+          The constants, the detours, the unmistakable you.
+        </p>
+      </div>
+
+      {/* Hero KPI Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 py-2">
+        <div>
+          <div className="text-[32px] font-medium text-[#d3ff62] tracking-tight">
+            {report.totalHours.toLocaleString()}
+          </div>
+          <div className="text-[12px] text-[#a0a3ae] mt-1">Total hours</div>
+        </div>
+        <div>
+          <div className="text-[32px] font-medium text-[#f6f6f0] tracking-tight">
+            {report.equivalentDays}
+          </div>
+          <div className="text-[12px] text-[#a0a3ae] mt-1">Equivalent days</div>
+        </div>
+        <div>
+          <div className="text-[32px] font-medium text-[#f6f6f0] tracking-tight">
+            {report.uniqueArtists.toLocaleString()}
+          </div>
+          <div className="text-[12px] text-[#a0a3ae] mt-1">Unique artists</div>
+        </div>
+        <div>
+          <div className="text-[32px] font-medium text-[#f6f6f0] tracking-tight">
+            {report.uniqueTracks.toLocaleString()}
+          </div>
+          <div className="text-[12px] text-[#a0a3ae] mt-1">Unique tracks</div>
+        </div>
+        <div>
+          <div className="text-[32px] font-medium text-[#f6f6f0] tracking-tight">
+            {report.countries.length || 1}
+          </div>
+          <div className="text-[12px] text-[#a0a3ae] mt-1">Countries played</div>
+        </div>
+        <div>
+          <div className="text-[24px] font-medium text-[#f6f6f0] tracking-tight truncate" title={report.allTimeTopTrack?.track}>
+            {report.allTimeTopTrack?.track || '-'}
+          </div>
+          <div className="text-[11px] text-[#a0a3ae] mt-1 truncate">
+            All-time #1 · {report.allTimeTopTrack?.artist}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Grid: Archetype + Helix (left) & Radar (right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 rounded-[22px] bg-[#13151b] p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-7 space-y-5">
+              <div className="text-[10px] font-semibold tracking-[1.2px] text-[#d3ff62]">
+                YOUR SONIC ARCHETYPE
+              </div>
+              <h2 className="text-[36px] sm:text-[42px] font-semibold leading-[1.08] tracking-[-1.5px] text-[#f6f6f0]">
+                {report.archetype.title}
+                <br />
+                <span className="text-[#d3ff62]">{report.archetype.highlight}.</span>
+              </h2>
+              <p className="text-[14px] text-[#a0a3ae] leading-relaxed">
+                {report.archetype.description}
+              </p>
+              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#222a19] text-[#d3ff62] text-[12px] font-medium">
+                {report.archetype.badge}
+              </div>
+              <p className="text-[11px] text-[#a0a3ae]">
+                Your fingerprint follows five signals, not just your favorite genre.
+              </p>
+            </div>
+
+            {/* Generative 5-Axis DNA Helix */}
+            <div className="md:col-span-5 flex justify-center">
+              <svg viewBox="0 0 200 280" className="w-44 h-64">
+                <defs>
+                  <linearGradient id="dnaA" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#d3ff62" />
+                    <stop offset="50%" stopColor="#84cfcb" />
+                    <stop offset="100%" stopColor="#b7a0ff" />
+                  </linearGradient>
+                  <linearGradient id="dnaB" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ff8eb4" />
+                    <stop offset="50%" stopColor="#f5c86b" />
+                    <stop offset="100%" stopColor="#d3ff62" />
+                  </linearGradient>
+                </defs>
+                {Array.from({ length: 14 }).map((_, i) => {
+                  const y = 20 + i * 18;
+                  const phase = i * 0.48;
+                  const x1 = 100 + Math.sin(phase) * 58;
+                  const x2 = 100 - Math.sin(phase) * 58;
+                  return (
+                    <g key={i}>
+                      <line x1={x1} y1={y} x2={x2} y2={y} stroke="#2a2d35" strokeWidth="1.5" strokeDasharray="3 3" />
+                      <circle cx={x1} cy={y} r="4.5" fill={i % 2 === 0 ? '#d3ff62' : '#84cfcb'} />
+                      <circle cx={x2} cy={y} r="4.5" fill={i % 2 === 0 ? '#b7a0ff' : '#ff8eb4'} />
+                    </g>
+                  );
+                })}
+                <path
+                  d="M 100 20 C 165 60, 35 120, 100 160 C 165 200, 35 240, 100 260"
+                  fill="none"
+                  stroke="url(#dnaA)"
+                  strokeWidth="2.5"
+                  opacity="0.7"
+                />
+                <path
+                  d="M 100 20 C 35 60, 165 120, 100 160 C 35 200, 165 240, 100 260"
+                  fill="none"
+                  stroke="url(#dnaB)"
+                  strokeWidth="2.5"
+                  opacity="0.7"
+                />
+              </svg>
+            </div>
+          </div>
+
+          {/* 5 DNA Axis Readouts */}
+          <div className="grid grid-cols-5 gap-3 pt-5 mt-5 border-t border-[#2a2d35] text-center">
+            {[
+              { label: 'Diversity', val: `${report.dnaAxes.diversity}/100`, color: 'text-[#d3ff62]' },
+              { label: 'Loyalty', val: `${report.dnaAxes.loyalty}/100`, color: 'text-[#84cfcb]' },
+              { label: 'Completion', val: `${report.dnaAxes.completion}%`, color: 'text-[#b7a0ff]' },
+              { label: 'Album Mode', val: `${report.dnaAxes.albumMode}%`, color: 'text-[#f5c86b]' },
+              { label: 'Discovery', val: `${report.dnaAxes.discovery}/100`, color: 'text-[#ff8eb4]' },
+            ].map((ax) => (
+              <div key={ax.label}>
+                <div className="text-[11px] text-[#a0a3ae]">{ax.label}</div>
+                <div className={`text-[15px] font-semibold mt-0.5 ${ax.color}`}>{ax.val}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Now vs All-Time Radar */}
+        <div className="lg:col-span-5 rounded-[22px] bg-[#13151b] p-7 sm:p-8 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div>
+              <h3 className="text-[18px] font-semibold text-[#f6f6f0]">Last 12 Months vs. All-Time</h3>
+              <p className="text-[12px] text-[#a0a3ae]">How your current phase compares to your lifetime average</p>
+            </div>
+          </div>
+
+          <div className="flex justify-center my-4">
+            <svg viewBox="0 0 270 250" className="w-64 h-60">
+              {[25, 50, 75, 100].map((lvl) => (
+                <polygon
+                  key={lvl}
+                  points={axes.map((_, i) => getPoint(i, lvl).join(',')).join(' ')}
+                  fill="none"
+                  stroke="#2a2d35"
+                  strokeWidth="1"
+                />
+              ))}
+              {axes.map((a, i) => {
+                const [px, py] = getPoint(i, 100);
+                const [lx, ly] = getPoint(i, 118);
+                return (
+                  <g key={a.axis}>
+                    <line x1={cx} y1={cy} x2={px} y2={py} stroke="#2a2d35" strokeWidth="1" />
+                    <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fill="#a0a3ae" fontSize="10">
+                      {a.axis}
+                    </text>
+                  </g>
+                );
+              })}
+              <polygon points={allTimePath} fill="#b7a0ff" fillOpacity="0.18" stroke="#b7a0ff" strokeWidth="2" />
+              <polygon points={recentPath} fill="#d3ff62" fillOpacity="0.22" stroke="#d3ff62" strokeWidth="2" />
+            </svg>
+          </div>
+
+          <div className="flex items-center justify-center gap-6 text-[12px]">
+            <span className="inline-flex items-center gap-2 text-[#f6f6f0]">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#d3ff62]" /> Last 12 Months
+            </span>
+            <span className="inline-flex items-center gap-2 text-[#a0a3ae]">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#b7a0ff]" /> All-Time
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Top Artists: Now vs All-Time */}
+      <div className="rounded-[22px] bg-[#13151b] p-7 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 className="text-[20px] font-semibold text-[#f6f6f0]">Leading Voices</h3>
+            <p className="text-[12px] text-[#a0a3ae]">Toggle between your current rotation and all-time anchors</p>
+          </div>
+          <div className="flex items-center gap-1 bg-[#252830] p-1 rounded-[18px]">
+            <button
+              onClick={() => setScope('recent')}
+              className={`px-4 py-1.5 rounded-[14px] text-[12px] font-medium transition cursor-pointer ${
+                scope === 'recent' ? 'bg-[#d3ff62] text-[#090a0d]' : 'text-[#a0a3ae]'
+              }`}
+            >
+              Last 12 Months
+            </button>
+            <button
+              onClick={() => setScope('all')}
+              className={`px-4 py-1.5 rounded-[14px] text-[12px] font-medium transition cursor-pointer ${
+                scope === 'all' ? 'bg-[#d3ff62] text-[#090a0d]' : 'text-[#a0a3ae]'
+              }`}
+            >
+              All-Time
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {artists.map((a, i) => {
+            const colors = ['#d3ff62', '#b7a0ff', '#ff8eb4', '#84cfcb', '#f5c86b', '#d3ff62'];
+            const pct = Math.max(8, Math.round((a.hours / maxHours) * 100));
+            return (
+              <div key={a.name} className="space-y-1.5">
+                <div className="flex justify-between text-[13px]">
+                  <span className="font-medium text-[#f6f6f0]">
+                    <span className="text-[#a0a3ae] mr-2 font-mono">{String(i + 1).padStart(2, '0')}</span>
+                    {a.name}
+                  </span>
+                  <span className="font-mono text-[#a0a3ae]">{a.hours}h · {a.validPlays} plays</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-[#252830] overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{ width: `${pct}%`, backgroundColor: colors[i % colors.length] }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
