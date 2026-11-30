@@ -1,32 +1,18 @@
-# React + TypeScript + Vite
+# groove / MUSIC DNA
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Decode your Spotify Extended Streaming History into musical eras, diversity metrics, listening habits, and interactive yearly recaps — 100% client-side and privacy-first.
 
-Currently, two official plugins are available:
+## Features
+- **Privacy-First Local Parsing:** Drop a Spotify `.zip`, folder, or `.json` files. Raw history and IP addresses are processed in your browser and never uploaded.
+- **Act 01 — Your Music DNA Today:** Dynamic sonic archetype, 5-axis DNA helix, and Last 12 Months vs. All-Time radar.
+- **Act 02 — Musical Eras:** Automatic era segmentation with turning points and survival rates.
+- **Act 03 — Diversity, Roots & Genres:** 3-tier genre taxonomy (Sonic Families → ~30 Core Genres → Micro-tags), Shannon entropy diversity curve, and Anchors vs. Comets matrix.
+- **Act 04 — Habits & Curiosities:** 24h circadian clock, skip DNA, sonic passport, hardware timeline, and incognito vault.
+- **Act 05 — Time Machine:** Interactive yearly recaps (`2017–2026+`) with cumulative Artist Race, Top Albums, exact play counts, intra-year phases, and Nostalgia Quiz.
+- **Act 06 & 07 — Explorer & Share:** Search any artist/track across your entire archive, compare two years side-by-side, and export a 9:16 PNG card.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Development
+```bash
+npm install
+npm run dev
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
